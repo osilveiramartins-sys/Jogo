@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Cofre do Saber</title>
+<meta name="claude:search" content="Cofre do Saber, jogo de perguntas e respostas em português para celular, no estilo dos programas de auditório. O jogador responde 16 perguntas de história, atualidades e conhecimentos gerais para abrir um cofre e chegar a um milhão fictício. Tem ajudas, revisão dos erros, níveis, conquistas e limite diário. Visual vinho com um grande cofre dourado. Quiz, trivia.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#4a0f22">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cofre do Saber">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.png">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#4a0f22;--deep:#320817;--mid:#6b1a34;--cream:#fff3dc;--ink:#2d0a16;--gold:#e9bd62;--ok:#1f7a5c;--no:#c43a2f;--soft:#f0c9c4}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--cream);font:17px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Bowlby One",Rubik,sans-serif;font-weight:400;line-height:1.08;margin:0}
+h1{font-size:36px}h2{font-size:23px}p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;cursor:pointer;background:var(--mid);padding:10px 16px}
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.gold{background:var(--gold);color:var(--ink);font-weight:700}
+.wide{width:100%}
+#app{max-width:560px;margin:auto;min-height:100%;padding:18px 16px 100px;display:flex;flex-direction:column;gap:16px}
+nav{position:fixed;inset:auto 0 0;background:var(--deep);display:flex;justify-content:center;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{flex:1;max-width:135px;background:none;color:var(--soft);font-size:14px;padding:6px}
+nav button[aria-current=page]{background:var(--mid);color:#fff;font-weight:700}
+.mid{text-align:center}.soft{color:var(--soft)}.sm{font-size:15px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.row>button{flex:1}
+.vault{display:block;margin:auto;width:min(82vw,330px);height:auto}
+.vault.mini{width:112px;flex:none}
+.wheel{transform-origin:150px 150px;transition:transform 1.2s cubic-bezier(.3,1.4,.5,1)}
+.q{background:var(--cream);color:var(--ink);border-radius:18px;padding:18px}
+.q .big{font:700 20px/1.35 Rubik,sans-serif}
+.tag{font-size:14px;color:#7a3a49;margin-bottom:6px}
+.ops{display:grid;gap:10px}
+.op{display:flex;gap:12px;align-items:center;text-align:left;min-height:56px;background:var(--mid);width:100%}
+.op b{flex:none;width:32px;height:32px;border-radius:50%;background:var(--deep);display:grid;place-items:center}
+.op span{flex:1}
+.op.sel{background:var(--gold);color:var(--ink)}.op.sel b{color:var(--cream)}
+.op.ok{background:var(--ok);color:#fff;opacity:1}.op.no{background:var(--no);color:#fff;opacity:1}
+.op.gone{visibility:hidden}
+.wait .sel{animation:p .7s infinite alternate}@keyframes p{to{background:#fff}}
+.helps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.helps button{font-size:14px;padding:6px 2px;line-height:1.25;background:var(--deep)}
+.say{background:var(--deep);border-radius:16px;padding:14px;display:grid;gap:12px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cards button{aspect-ratio:2/3;font-size:24px;background:var(--gold);color:var(--ink);border:4px solid var(--cream)}
+.stu{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stu svg{width:62px;display:block;margin:auto}
+.bar{height:12px;border-radius:9px;background:var(--deep);overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.figs .big{font-size:24px;color:var(--gold)}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.ach li{display:flex;gap:12px;align-items:center}
+.ach svg{width:38px;flex:none}.ach .off{opacity:.5}
+label{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px}
+select,textarea{background:var(--deep);border:2px solid var(--mid);border-radius:12px;padding:10px;font-size:16px}
+textarea{width:100%;height:80px}
+input[type=checkbox]{width:28px;height:28px;accent-color:var(--gold)}
+hr{border:0;border-top:1px solid var(--mid);width:100%;margin:4px 0}
+a{color:var(--gold)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<script id="banco" type="text/plain">
+1|h|Em que ano os portugueses comandados por Cabral chegaram ao Brasil?|1500|1492|1530|1822|A frota de Pedro Álvares Cabral avistou o litoral da Bahia em 22 de abril de 1500.
+1|h|Quem proclamou a Independência do Brasil?|Dom Pedro I|Dom Pedro II|Tiradentes|Marechal Deodoro|Dom Pedro proclamou a Independência em 7 de setembro de 1822 e se tornou o primeiro imperador do país.
+1|h|Quem assinou a Lei Áurea, em 1888?|Princesa Isabel|Dom Pedro II|Joaquim Nabuco|Carlota Joaquina|Isabel assinou a lei como regente. O Brasil foi o último país das Américas a abolir a escravidão.
+1|h|Qual foi a primeira capital do Brasil?|Salvador|Rio de Janeiro|Brasília|São Paulo|Salvador foi a capital de 1549 a 1763, quando a sede passou para o Rio de Janeiro.
+1|h|Quem era o presidente do Brasil na inauguração de Brasília?|Juscelino Kubitschek|Getúlio Vargas|Jânio Quadros|João Goulart|JK inaugurou a cidade em 21 de abril de 1960. A construção era a meta-síntese do seu governo.
+1|h|Em que país foram construídas as pirâmides de Gizé?|Egito|México|Grécia|Iraque|A Grande Pirâmide foi erguida para o faraó Quéops há cerca de 4.500 anos.
+1|h|Quem foi o primeiro ser humano a pisar na Lua?|Neil Armstrong|Yuri Gagarin|Buzz Aldrin|Michael Collins|Armstrong pisou na Lua em julho de 1969, na Apollo 11. Aldrin desceu logo depois e Collins ficou em órbita.
+1|h|O muro derrubado em 1989, símbolo da Guerra Fria, ficava em qual cidade?|Berlim|Moscou|Varsóvia|Viena|O Muro de Berlim dividiu a cidade de 1961 a 1989. A Alemanha se reunificou em 1990.
+1|h|Qual navegador chegou à América em 1492?|Cristóvão Colombo|Vasco da Gama|Fernão de Magalhães|Américo Vespúcio|Colombo navegava a serviço da Espanha e acreditava ter chegado às Índias.
+1|h|Quem liderava a Alemanha nazista?|Adolf Hitler|Benito Mussolini|Josef Stalin|Francisco Franco|Hitler governou de 1933 a 1945. Mussolini liderava a Itália fascista.
+1|h|Qual herói da Inconfidência Mineira foi enforcado em 1792?|Tiradentes|Zumbi dos Palmares|Frei Caneca|Bento Gonçalves|A data da execução de Joaquim José da Silva Xavier, 21 de abril, virou feriado nacional.
+1|h|Zumbi foi líder de qual quilombo?|Palmares|Jabaquara|Ambrósio|Campo Grande|Palmares ficava na Serra da Barriga, hoje em Alagoas. Zumbi morreu em 20 de novembro de 1695.
+1|h|Em que cidade caiu a primeira bomba atômica usada em guerra?|Hiroshima|Nagasaki|Tóquio|Osaka|Hiroshima foi atingida em 6 de agosto de 1945. Nagasaki, três dias depois.
+1|h|Quem foi o primeiro presidente negro dos Estados Unidos?|Barack Obama|Martin Luther King|Colin Powell|Jesse Jackson|Obama governou de 2009 a 2017.
+1|h|Nelson Mandela lutou contra o apartheid em qual país?|África do Sul|Nigéria|Quênia|Angola|Mandela passou 27 anos preso e foi eleito presidente em 1994.
+1|h|Em que dia se comemora a Proclamação da República no Brasil?|15 de novembro|7 de setembro|21 de abril|12 de outubro|A República foi proclamada em 15 de novembro de 1889 pelo marechal Deodoro da Fonseca.
+1|a|Em que cidade brasileira aconteceu a COP30, em 2025?|Belém|Manaus|Rio de Janeiro|Brasília|Belém, no Pará, recebeu a conferência do clima da ONU em novembro de 2025.
+1|a|Quem venceu a eleição presidencial brasileira de 2026?|Lula|Flávio Bolsonaro|Tarcísio de Freitas|Ciro Gomes|Lula teve 51,79% dos votos válidos no segundo turno, contra 48,21% de Flávio Bolsonaro, segundo o TSE.
+1|a|Qual sistema de pagamento instantâneo o Banco Central do Brasil lançou em 2020?|Pix|TED|DOC|Boleto|O Pix funciona 24 horas por dia, todos os dias, e se tornou um dos meios de pagamento mais usados do país.
+1|a|Qual filme brasileiro ganhou o Oscar de Melhor Filme Internacional em 2025?|Ainda Estou Aqui|O Agente Secreto|Cidade de Deus|Central do Brasil|O filme de Walter Salles conta a história de Eunice Paiva e deu ao Brasil seu primeiro Oscar na categoria.
+1|a|Qual é o nome do papa eleito em maio de 2025?|Leão XIV|Francisco II|João Paulo III|Bento XVII|Robert Francis Prevost é o primeiro papa nascido nos Estados Unidos. Ele sucedeu Francisco.
+1|a|A missão Artemis II, de 2026, levou astronautas para perto de qual astro?|Lua|Marte|Vênus|Sol|Quatro astronautas contornaram a Lua em abril de 2026, sem pousar. Ninguém chegava tão longe desde 1972.
+1|a|Em 2026, uma emenda constitucional pôs fim a qual escala de trabalho no Brasil?|6x1|5x2|12x36|4x3|A Emenda 141 garantiu duas folgas semanais e prevê a redução gradual da jornada para 40 horas.
+1|g|Qual é o maior planeta do Sistema Solar?|Júpiter|Saturno|Netuno|Terra|Dentro de Júpiter caberiam mais de mil planetas do tamanho da Terra.
+1|g|Qual é a capital da Argentina?|Buenos Aires|Montevidéu|Santiago|Córdoba|Buenos Aires fica às margens do Rio da Prata.
+1|g|Quantos estados tem o Brasil, sem contar o Distrito Federal?|26|27|25|24|São 26 estados e o Distrito Federal, somando 27 unidades da federação.
+1|g|Quem escreveu "Dom Casmurro"?|Machado de Assis|José de Alencar|Jorge Amado|Graciliano Ramos|O romance de 1899 deixou a dúvida mais famosa da literatura brasileira: Capitu traiu Bentinho?
+1|g|Qual é a fórmula química da água?|H2O|CO2|O2|NaCl|Cada molécula tem dois átomos de hidrogênio e um de oxigênio.
+1|g|Qual gás os seres humanos precisam respirar para viver?|Oxigênio|Hélio|Metano|Hidrogênio|O oxigênio é cerca de 21% do ar. A maior parte, 78%, é nitrogênio.
+1|g|Qual é o maior oceano do mundo?|Pacífico|Atlântico|Índico|Ártico|O Pacífico cobre cerca de um terço da superfície da Terra.
+1|g|Qual animal é o maior do mundo?|Baleia-azul|Elefante-africano|Tubarão-baleia|Girafa|A baleia-azul pode chegar a cerca de 30 metros e passar de 150 toneladas.
+1|g|Quem pintou a "Mona Lisa"?|Leonardo da Vinci|Michelangelo|Rafael|Van Gogh|A pintura, do começo do século 16, está no Museu do Louvre, em Paris.
+1|g|Em que continente fica o deserto do Saara?|África|Ásia|Oceania|América|É o maior deserto quente do mundo, com cerca de 9 milhões de km².
+1|g|Qual é a moeda oficial do Japão?|Iene|Yuan|Won|Dólar|O yuan é a moeda da China e o won, das Coreias.
+1|g|Quantos lados tem um hexágono?|6|5|7|8|O exemplo mais famoso na natureza são os favos de mel.
+1|g|Quem criou a Turma da Mônica?|Mauricio de Sousa|Ziraldo|Angeli|Laerte|A personagem Mônica apareceu em 1963, inspirada na filha do autor.
+1|g|Qual órgão bombeia o sangue pelo corpo?|Coração|Pulmão|Fígado|Rim|O coração bate cerca de 100 mil vezes por dia.
+1|g|Qual é a língua oficial de Angola?|Português|Francês|Inglês|Espanhol|Angola foi colônia portuguesa até 1975 e integra a CPLP.
+1|g|Em que cidade fica a Torre Eiffel?|Paris|Londres|Roma|Bruxelas|Foi construída para a Exposição Universal de 1889 e deveria ser temporária.
+1|g|Em que estado fica o Pelourinho?|Bahia|Pernambuco|Minas Gerais|Maranhão|O Pelourinho é o centro histórico de Salvador, Patrimônio Mundial da Unesco.
+1|g|Quem escreveu "Romeu e Julieta"?|William Shakespeare|Charles Dickens|Victor Hugo|Miguel de Cervantes|A tragédia foi escrita na década de 1590.
+1|g|Qual planeta é conhecido como Planeta Vermelho?|Marte|Vênus|Mercúrio|Júpiter|A cor vem do óxido de ferro, a ferrugem, na superfície.
+1|g|Qual é o bioma predominante no sertão nordestino?|Caatinga|Cerrado|Pantanal|Pampa|A Caatinga é o único bioma exclusivamente brasileiro.
+1|g|Quantos minutos tem um dia inteiro?|1.440|1.200|2.400|3.600|São 24 horas vezes 60 minutos.
+1|g|Qual destes animais é um mamífero?|Golfinho|Tubarão|Pinguim|Tartaruga|Golfinhos respiram por pulmões e amamentam os filhotes.
+2|h|Qual tratado de 1494 dividiu as novas terras entre Portugal e Espanha?|Tordesilhas|Madri|Utrecht|Methuen|A linha passava 370 léguas a oeste de Cabo Verde. O Tratado de Madri, de 1750, redesenhou os limites.
+2|h|Em que ano a família real portuguesa chegou ao Brasil?|1808|1822|1789|1815|A corte fugia das tropas de Napoleão. Dom João abriu os portos ainda em 1808.
+2|h|Quem foi o primeiro presidente do Brasil?|Deodoro da Fonseca|Floriano Peixoto|Prudente de Morais|Campos Sales|Deodoro renunciou em 1891 e Floriano, o vice, assumiu. Prudente foi o primeiro civil eleito.
+2|h|Quem liderou o arraial de Canudos?|Antônio Conselheiro|Padre Cícero|Lampião|José Maria|Canudos, no sertão da Bahia, foi destruído em 1897. A guerra é o tema de "Os Sertões".
+2|h|Contra qual país o Brasil lutou ao lado de Argentina e Uruguai entre 1864 e 1870?|Paraguai|Bolívia|Chile|Peru|A Guerra do Paraguai foi o maior conflito armado da América do Sul.
+2|h|A Revolução Francesa começou em que ano?|1789|1776|1815|1848|A Queda da Bastilha foi em 14 de julho de 1789, hoje feriado nacional francês.
+2|h|Qual assassinato foi o estopim da Primeira Guerra Mundial?|Francisco Ferdinando|Czar Nicolau II|Abraham Lincoln|Rainha Vitória|O arquiduque austríaco foi morto em Sarajevo em 28 de junho de 1914.
+2|h|Qual império foi governado por Júlio César e, depois, por Augusto?|Romano|Otomano|Persa|Bizantino|César foi ditador no fim da República. Augusto, em 27 a.C., é considerado o primeiro imperador.
+2|h|Quem foi o primeiro ser humano a viajar ao espaço?|Yuri Gagarin|Neil Armstrong|Alan Shepard|John Glenn|O soviético deu uma volta na Terra em 12 de abril de 1961.
+2|h|Qual presidente brasileiro se suicidou em 1954, durante o mandato?|Getúlio Vargas|Café Filho|Washington Luís|Eurico Gaspar Dutra|Sua carta-testamento terminava com a ideia de sair da vida para entrar na História.
+2|h|Em que ano começou a ditadura militar no Brasil?|1964|1968|1961|1954|O golpe derrubou João Goulart. O regime durou até 1985.
+2|h|Qual constituição brasileira ficou conhecida como "Cidadã"?|A de 1988|A de 1891|A de 1946|A de 1967|O apelido foi dado por Ulysses Guimarães, presidente da Assembleia Constituinte.
+2|h|Qual navio afundou em 1912 depois de bater em um iceberg?|Titanic|Lusitania|Britannic|Bismarck|Mais de 1.500 pessoas morreram na viagem inaugural, de Southampton a Nova York.
+2|h|Qual povo construiu Machu Picchu?|Inca|Asteca|Maia|Olmeca|A cidade foi erguida no século 15, nos Andes peruanos.
+2|h|Quem liderou a independência da Índia com a resistência não violenta?|Mahatma Gandhi|Jawaharlal Nehru|Indira Gandhi|Dalai Lama|A independência veio em 1947. Nehru foi o primeiro chefe de governo. Indira não era parente de Gandhi.
+2|h|Quem criou o Plano Real como ministro da Fazenda, antes de virar presidente?|Fernando Henrique Cardoso|Itamar Franco|Fernando Collor|José Sarney|FHC era ministro de Itamar Franco. O real começou a circular em 1º de julho de 1994.
+2|h|Qual presidente dos EUA foi assassinado em Dallas, em 1963?|John F. Kennedy|Abraham Lincoln|Richard Nixon|Lyndon Johnson|Kennedy foi morto em 22 de novembro de 1963. O vice, Lyndon Johnson, assumiu.
+2|a|Qual filme ganhou o Oscar de Melhor Filme em 2026?|Uma Batalha Após a Outra|Pecadores|O Agente Secreto|Hamnet|O filme de Paul Thomas Anderson levou seis estatuetas, entre elas a de Melhor Direção.
+2|a|Qual ator brasileiro foi indicado ao Oscar de Melhor Ator em 2026?|Wagner Moura|Selton Mello|Rodrigo Santoro|Lázaro Ramos|Ele concorreu por "O Agente Secreto". O vencedor foi Michael B. Jordan, por "Pecadores".
+2|a|Quem dirigiu "O Agente Secreto"?|Kleber Mendonça Filho|Walter Salles|Fernando Meirelles|José Padilha|O pernambucano também dirigiu "Aquarius" e "Bacurau".
+2|a|Em que país aconteceu a COP31, em novembro de 2026?|Turquia|Austrália|Etiópia|Azerbaijão|A conferência foi em Antália. A COP32, de 2027, está prevista para a Etiópia.
+2|a|Quem governava a Venezuela e foi capturado por forças dos EUA em janeiro de 2026?|Nicolás Maduro|Hugo Chávez|Juan Guaidó|Diosdado Cabello|A operação foi em 3 de janeiro de 2026. Chávez, antecessor de Maduro, morreu em 2013.
+2|a|Quem foi o secretário-geral da ONU de 2017 a 2026?|António Guterres|Ban Ki-moon|Kofi Annan|Rafael Grossi|O português foi escolhido em 2016 e teve dois mandatos, o último até 31 de dezembro de 2026.
+2|a|O ChatGPT, lançado em 2022, foi criado por qual empresa?|OpenAI|Google|Meta|Apple|O lançamento, em novembro de 2022, popularizou os assistentes de inteligência artificial.
+2|a|Qual país deixou oficialmente a União Europeia em 2020?|Reino Unido|Suíça|Noruega|Grécia|O Brexit foi aprovado em referendo em 2016. Suíça e Noruega nunca fizeram parte do bloco.
+2|g|Qual é a capital da Austrália?|Camberra|Sydney|Melbourne|Perth|Camberra foi planejada para encerrar a disputa entre Sydney e Melbourne.
+2|g|Qual é o metal líquido à temperatura ambiente?|Mercúrio|Chumbo|Zinco|Estanho|O símbolo é Hg, do latim "hydrargyrum", ou "prata líquida".
+2|g|Quem pintou o "Abaporu"?|Tarsila do Amaral|Anita Malfatti|Candido Portinari|Di Cavalcanti|A tela de 1928 inspirou o Movimento Antropofágico e está no Malba, em Buenos Aires.
+2|g|Qual é o país mais extenso do mundo?|Rússia|Canadá|China|Estados Unidos|A Rússia tem cerca de 17 milhões de km², quase o dobro do Canadá, o segundo colocado.
+2|g|Quem escreveu "Grande Sertão: Veredas"?|Guimarães Rosa|Euclides da Cunha|Graciliano Ramos|Rachel de Queiroz|O romance de 1956 é narrado pelo ex-jagunço Riobaldo.
+2|g|Qual é o maior órgão do corpo humano?|Pele|Fígado|Intestino|Pulmão|Num adulto, a pele tem cerca de 1,5 a 2 m². O fígado é o maior órgão interno.
+2|g|Qual cientista formulou a teoria da relatividade?|Albert Einstein|Isaac Newton|Niels Bohr|Galileu Galilei|A relatividade restrita é de 1905 e a geral, de 1915.
+2|g|Qual é o ponto mais alto do Brasil?|Pico da Neblina|Pico da Bandeira|Monte Roraima|Pedra da Mina|Fica no Amazonas, perto da Venezuela, com cerca de 2.995 metros.
+2|g|Quantos ossos tem, em geral, um adulto?|206|186|256|300|Bebês nascem com cerca de 300 partes ósseas, e várias se fundem ao longo do crescimento.
+2|g|Em que país fica a cidade de Istambul?|Turquia|Grécia|Egito|Irã|Istambul fica parte na Europa e parte na Ásia. A capital turca é Ancara.
+2|g|Quem compôs "Garota de Ipanema" com Vinicius de Moraes?|Tom Jobim|João Gilberto|Chico Buarque|Toquinho|A música, de 1962, é uma das mais gravadas do mundo.
+2|g|Qual é o símbolo químico do ouro?|Au|Ag|Or|Fe|Vem do latim "aurum". Ag é a prata e Fe, o ferro.
+2|g|Qual planeta tem os anéis mais visíveis?|Saturno|Marte|Vênus|Mercúrio|Os anéis são feitos principalmente de gelo e rocha.
+2|g|Quem escreveu "Dom Quixote"?|Miguel de Cervantes|Lope de Vega|García Márquez|Luís de Camões|A primeira parte saiu em 1605 e é considerada um marco do romance moderno.
+2|g|Qual vitamina o corpo produz com a exposição da pele ao sol?|Vitamina D|Vitamina C|Vitamina A|Vitamina B12|Ela ajuda o corpo a absorver cálcio.
+2|g|Qual é o menor país do mundo em área?|Vaticano|Mônaco|San Marino|Nauru|O Vaticano tem menos de meio km² e fica dentro de Roma.
+2|g|Que processo as plantas usam para produzir energia com a luz?|Fotossíntese|Fermentação|Transpiração|Polinização|Com luz, água e gás carbônico, a planta produz glicose e libera oxigênio.
+2|g|Qual rio atravessa a cidade do Cairo?|Nilo|Congo|Eufrates|Níger|O Nilo corre para o norte e deságua no Mediterrâneo.
+2|g|Quem esculpiu os profetas de Congonhas, em Minas Gerais?|Aleijadinho|Mestre Ataíde|Victor Brecheret|Mestre Valentim|As doze estátuas em pedra-sabão são obra-prima do barroco brasileiro.
+2|g|Qual é a raiz quadrada de 144?|12|14|11|16|12 vezes 12 é igual a 144.
+3|h|Qual revolta de 1904, no Rio, reagiu à imunização obrigatória?|Revolta da Vacina|Revolta da Chibata|Revolta da Armada|Revolta dos Malês|A campanha contra a varíola era conduzida por Oswaldo Cruz, em meio à reforma urbana da cidade.
+3|h|Quem liderou a Revolta da Chibata, em 1910?|João Cândido|Luís Carlos Prestes|Custódio de Melo|Frei Caneca|O "Almirante Negro" e seus companheiros exigiam o fim dos castigos físicos na Marinha.
+3|h|A Revolta dos Malês, de 1835, aconteceu em qual cidade?|Salvador|Recife|Rio de Janeiro|São Luís|Foi organizada principalmente por africanos muçulmanos escravizados e libertos.
+3|h|Qual guerra civil ocorreu no Rio Grande do Sul de 1835 a 1845?|Farroupilha|Cabanagem|Balaiada|Sabinada|Os farrapos chegaram a proclamar a República Rio-Grandense.
+3|h|A Cabanagem aconteceu em qual província?|Grão-Pará|Maranhão|Bahia|Pernambuco|O movimento, iniciado em 1835, teve ampla participação popular e chegou a tomar Belém.
+3|h|Quem era o governante holandês em Recife que promoveu as artes no século 17?|Maurício de Nassau|Frans Post|Duarte Coelho|Matias de Albuquerque|Nassau governou de 1637 a 1644 e trouxe artistas como Frans Post e Albert Eckhout.
+3|h|Qual ato de 1968 marcou o endurecimento da ditadura no Brasil?|AI-5|AI-1|AI-2|AI-4|O AI-5 permitiu fechar o Congresso, cassar mandatos e suspendeu o habeas corpus para crimes políticos.
+3|h|Qual foi a última batalha de Napoleão, em 1815?|Waterloo|Austerlitz|Trafalgar|Leipzig|Derrotado na atual Bélgica, ele foi exilado na ilha de Santa Helena.
+3|h|Em que ano caiu Constantinopla, tomada pelos otomanos?|1453|1492|1204|1517|A queda encerrou o Império Bizantino e costuma marcar o fim da Idade Média.
+3|h|Quem foi o monge que publicou as 95 teses em 1517?|Martinho Lutero|João Calvino|Thomas Müntzer|Erasmo de Roterdã|As críticas à venda de indulgências deram início à Reforma Protestante.
+3|h|Qual era o codinome do desembarque aliado na Normandia, em 1944?|Operação Overlord|Operação Barbarossa|Operação Market Garden|Operação Tocha|O Dia D foi 6 de junho de 1944. Barbarossa foi a invasão alemã da União Soviética.
+3|h|Qual rainha do Egito se aliou a Júlio César e a Marco Antônio?|Cleópatra|Nefertiti|Hatshepsut|Nefertari|Cleópatra VII foi a última governante ptolomaica. Após sua morte, em 30 a.C., o Egito virou província romana.
+3|h|Em 1962, a crise dos mísseis teve como centro qual país?|Cuba|Turquia|Vietnã|Coreia|Por 13 dias, EUA e União Soviética estiveram perto de uma guerra nuclear.
+3|h|Qual epidemia matou grande parte da Europa por volta de 1348?|Peste Negra|Cólera|Gripe Espanhola|Varíola|A estimativa mais comum é de um terço ou mais da população europeia.
+3|h|Qual país foi o primeiro a dar às mulheres o voto em eleições nacionais, em 1893?|Nova Zelândia|Finlândia|Estados Unidos|França|No Brasil, o voto feminino veio em 1932. Na França, só em 1944.
+3|h|Quem foi o líder da Revolução Haitiana, ex-escravizado?|Toussaint Louverture|Simón Bolívar|José de San Martín|Jean-Pierre Boyer|O Haiti se tornou independente em 1804, já sob a liderança de Jean-Jacques Dessalines.
+3|h|Que acordo encerrou formalmente a guerra com a Alemanha em 1919?|Tratado de Versalhes|Tratado de Tordesilhas|Paz de Vestfália|Pacto de Varsóvia|O tratado impôs perdas territoriais e pesadas reparações à Alemanha.
+3|h|Qual imperador romano legalizou o cristianismo em 313?|Constantino|Nero|Teodósio|Trajano|Foi com o Édito de Milão. Teodósio o tornou religião oficial, em 380.
+3|h|Quem comandava a frota portuguesa que chegou à Índia em 1498?|Vasco da Gama|Bartolomeu Dias|Cabral|Afonso de Albuquerque|Bartolomeu Dias já havia contornado o Cabo da Boa Esperança em 1488.
+3|h|Qual presidente renunciou em agosto de 1961, após sete meses no cargo?|Jânio Quadros|João Goulart|Café Filho|Juscelino Kubitschek|Ele alegou pressão de "forças terríveis". A renúncia abriu a crise da posse de Jango.
+3|a|Quem ganhou o Nobel da Paz de 2026?|Navi Pillay|María Corina Machado|Greta Thunberg|Michelle Bachelet|A jurista sul-africana foi alta comissária da ONU para os Direitos Humanos. María Corina venceu em 2025.
+3|a|Quem ganhou o Nobel de Literatura de 2026?|Anne Carson|László Krasznahorkai|Han Kang|Margaret Atwood|A canadense é poeta, ensaísta e tradutora. Krasznahorkai venceu em 2025 e Han Kang, em 2024.
+3|a|Quem foi nomeada chefe interina da ONU em dezembro de 2026?|Catherine Pollard|Rebeca Grynspan|Michelle Bachelet|Amina Mohammed|A guianense foi escolhida porque o Conselho de Segurança não chegou a um acordo sobre o sucessor de Guterres.
+3|a|Qual atriz ganhou o Oscar de Melhor Atriz em 2026?|Jessie Buckley|Emma Stone|Fernanda Torres|Renate Reinsve|Ela venceu por "Hamnet". Fernanda Torres foi indicada no ano anterior, por "Ainda Estou Aqui".
+3|a|O vencedor do Oscar de Filme Internacional de 2026 foi um filme de qual país?|Noruega|França|Espanha|Tunísia|O prêmio foi para "Valor Sentimental", de Joachim Trier. "O Agente Secreto" também concorria.
+3|a|Que cidade sediou a conferência do clima COP31?|Antália|Istambul|Ancara|Adis Abeba|A reunião terminou em 22 de novembro de 2026 sem aprovar o chamado Pacto de Antália.
+3|a|Qual país adotou o euro em janeiro de 2023?|Croácia|Polônia|Suécia|Hungria|A Bulgária veio depois, em janeiro de 2026.
+3|a|Quem comandou a missão Artemis II?|Reid Wiseman|Victor Glover|Jeremy Hansen|Christina Koch|Os quatro formavam a tripulação. Hansen foi o primeiro canadense a viajar até a Lua.
+3|a|Qual país entrou para a OTAN em 2024?|Suécia|Finlândia|Ucrânia|Irlanda|A Finlândia havia entrado um ano antes, em 2023. As duas mudaram de posição após a invasão da Ucrânia.
+3|a|Qual telescópio espacial, lançado em 2021, observa o Universo em infravermelho?|James Webb|Hubble|Kepler|Chandra|Ele fica a cerca de 1,5 milhão de km da Terra. O Hubble foi lançado em 1990.
+3|g|Qual é a capital do Canadá?|Ottawa|Toronto|Montreal|Vancouver|Ottawa fica em Ontário, perto da divisa com o Quebec.
+3|g|Qual é o elemento químico mais abundante do Universo?|Hidrogênio|Hélio|Oxigênio|Carbono|Ele forma cerca de três quartos da matéria comum, em massa.
+3|g|Quem escreveu "Cem Anos de Solidão"?|Gabriel García Márquez|Mario Vargas Llosa|Julio Cortázar|Pablo Neruda|O romance de 1967 narra a saga da família Buendía, em Macondo.
+3|g|Qual é o lago mais profundo do mundo?|Baikal|Tanganica|Titicaca|Superior|O Baikal, na Rússia, passa de 1.600 metros e guarda cerca de um quinto da água doce líquida da superfície.
+3|g|Que cientista descobriu a penicilina em 1928?|Alexander Fleming|Louis Pasteur|Robert Koch|Edward Jenner|Ele notou que um fungo impedia o crescimento de bactérias numa placa esquecida.
+3|g|Quem pintou "Guernica"?|Pablo Picasso|Salvador Dalí|Joan Miró|Francisco de Goya|O painel de 1937 denuncia o bombardeio da cidade basca. Está em Madri.
+3|g|Qual é o único mamífero capaz de voar batendo asas?|Morcego|Esquilo-voador|Colugo|Lêmure|Os esquilos-voadores e os colugos apenas planam.
+3|g|Qual autora escreveu "A Hora da Estrela"?|Clarice Lispector|Cecília Meireles|Lygia Fagundes Telles|Hilda Hilst|O livro de 1977 conta a história da alagoana Macabéa no Rio de Janeiro.
+3|g|Qual compositor escreveu a Nona Sinfonia já praticamente surdo?|Beethoven|Mozart|Bach|Chopin|A estreia foi em Viena, em 1824. O tema final é o hino da União Europeia.
+3|g|Que tipo de animal é o axolote?|Anfíbio|Peixe|Réptil|Molusco|Essa salamandra mexicana regenera membros e mantém características de larva quando adulta.
+3|g|Qual camada da atmosfera concentra a camada de ozônio?|Estratosfera|Troposfera|Mesosfera|Termosfera|O ozônio absorve boa parte da radiação ultravioleta do Sol.
+3|g|Em que país fica o monte Kilimanjaro?|Tanzânia|Quênia|Etiópia|Uganda|Com cerca de 5.895 metros, é o ponto mais alto da África.
+3|g|Quem projetou a Igreja da Pampulha e o Congresso Nacional?|Oscar Niemeyer|Lúcio Costa|Lina Bo Bardi|Paulo Mendes da Rocha|Lúcio Costa fez o plano urbanístico de Brasília. Niemeyer projetou os principais edifícios.
+3|g|Qual filósofo foi condenado a beber cicuta?|Sócrates|Platão|Aristóteles|Epicuro|Ele foi julgado em Atenas em 399 a.C. e não deixou obra escrita.
+3|g|Qual número vem a seguir: 1, 1, 2, 3, 5, 8...?|13|11|12|15|Na sequência de Fibonacci, cada número é a soma dos dois anteriores.
+4|h|Qual paz, de 1648, encerrou a Guerra dos Trinta Anos?|Vestfália|Utrecht|Augsburgo|Cateau-Cambrésis|Ela costuma ser apontada como um marco do sistema de Estados soberanos.
+4|h|Quem chefiava o governo do Império quando a República foi proclamada?|Visconde de Ouro Preto|Barão de Cotegipe|João Alfredo|Duque de Caxias|Ele presidia o Conselho de Ministros e foi deposto e preso em 15 de novembro de 1889.
+4|h|Qual conflito do Sul do Brasil, de 1912 a 1916, teve o monge José Maria como líder?|Contestado|Canudos|Federalista|Farroupilha|A disputa de terras e limites entre Paraná e Santa Catarina envolveu milhares de camponeses.
+4|h|Que rei inglês foi obrigado a aceitar a Magna Carta em 1215?|João Sem Terra|Ricardo Coração de Leão|Henrique VIII|Eduardo I|O documento limitava o poder do rei e influenciou o constitucionalismo.
+4|h|Em que batalha Aníbal derrotou os romanos em 216 a.C.?|Canas|Zama|Maratona|Ácio|O cerco cartaginês ainda é estudado em academias militares. Zama, em 202 a.C., foi a derrota de Aníbal.
+4|h|Quem comandou a primeira volta ao mundo após a morte de Magalhães?|Juan Sebastián Elcano|Francis Drake|Bartolomeu Dias|James Cook|Magalhães morreu nas Filipinas em 1521. Elcano completou a viagem em 1522.
+4|h|Qual foi a primeira mulher eleita para a Câmara dos Deputados no Brasil?|Carlota Pereira de Queirós|Bertha Lutz|Antonieta de Barros|Eunice Michiles|A médica paulista foi eleita em 1933. Eunice Michiles foi a primeira senadora, em 1979.
+4|a|Quem ganhou o Nobel de Física de 2026, por estudos com neutrinos?|Francis Halzen|John Martinis|Kip Thorne|Peter Higgs|O físico nascido na Bélgica venceu sozinho, o que não acontecia nessa categoria desde 1992.
+4|a|O Nobel de Medicina de 2026 premiou descobertas ligadas a qual técnica?|Optogenética|Clonagem|Edição CRISPR|Vacinas de RNA|A técnica usa luz para controlar neurônios. Venceram Deisseroth, Hegemann e Nagel.
+4|a|Qual país foi escolhido para sediar a COP32, em 2027?|Etiópia|Índia|Austrália|Quênia|A conferência deve acontecer em Adis Abeba.
+4|g|Qual é a capital do Cazaquistão?|Astana|Almaty|Tashkent|Bishkek|A cidade se chamou Nur-Sultan de 2019 a 2022. Almaty é a maior cidade do país.
+4|g|Qual é o menor osso do corpo humano?|Estribo|Bigorna|Martelo|Patela|Ele fica no ouvido médio e mede cerca de 3 milímetros.
+4|g|Quem escreveu "Memórias de Adriano"?|Marguerite Yourcenar|Simone de Beauvoir|Umberto Eco|Albert Camus|Yourcenar foi a primeira mulher eleita para a Academia Francesa, em 1980.
+4|g|Qual elemento químico tem o símbolo W?|Tungstênio|Vanádio|Urânio|Telúrio|O W vem de "wolfram". Ele tem o maior ponto de fusão entre os metais.
+4|g|Qual matemático provou o Último Teorema de Fermat?|Andrew Wiles|Grigori Perelman|Leonhard Euler|Terence Tao|A prova foi publicada em 1995, mais de 350 anos depois da anotação de Fermat.
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app'),nav=$('#nav');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=n=>Number(n).toLocaleString('pt-BR');
+const rnd=n=>Math.floor(Math.random()*n);
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const hash=s=>{let h=5381;for(const c of s)h=(h*33^c.codePointAt(0))>>>0;return h.toString(36)};
+const day=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const num=s=>{const[a,b,c]=s.split('-');return Math.round(Date.UTC(a,b-1,c)/864e5)};
+const plus=n=>{const d=new Date();d.setDate(d.getDate()+n);return day(d)};
+const TEMA={h:'História',a:'Atualidades',g:'Conhecimentos gerais'};
+const PR=[1e3,2e3,3e3,4e3,5e3,1e4,2e4,3e4,4e4,5e4,1e5,2e5,3e5,4e5,5e5,1e6];
+const NIV=[[0,'Curioso'],[300,'Leitor'],[800,'Estudioso'],[1800,'Sabichão'],[3500,'Mestre'],[6000,'Enciclopédia']];
+const lvOf=n=>n<5?1:n<10?2:n<15?3:4;
+const BANK=$('#banco').textContent.trim().split('\n').map(l=>{const[a,t,q,c,x,y,z,e]=l.split('|');return{i:hash(q),l:+a,t,q,o:[c,x,y,z],e}});
+const ZERO=()=>({v:1,xp:0,best:0,games:0,wins:0,limit:2,sound:true,streak:0,top:0,last:null,folga:null,today:{d:'',n:0},rev:[],fixed:0,seen:{},disc:[],web:[],webAt:0,webMsg:'',stat:{h:[0,0],a:[0,0],g:[0,0]},ach:{},game:null});
+const KEY='cofre-do-saber';let S=ZERO();
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+let canSave=true;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){canSave=false}};
+
+// ---------- som ----------
+let ac;const tom=(fs,d=.14)=>{if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*d;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+d*1.6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d*1.7)})}catch(e){}};
+
+// ---------- desenho ----------
+function vault(n,txt,mini){
+ let s='';for(let i=0;i<16;i++){const a=i*22.5-90;s+=`<g transform="rotate(${a} 150 150)"><rect x="262" y="139" width="26" height="22" rx="7" fill="${i<n?'#fff3dc':'#7b5a22'}"/></g>`}
+ let sp='';if(!mini)for(let i=0;i<6;i++)sp+=`<g transform="rotate(${i*60} 150 150)"><path d="M144 150V72h12v78z" fill="#8a6424"/><path d="M150 150V72h6v78z" fill="#5f4315"/><circle cx="150" cy="68" r="13" fill="#fff3dc"/><path d="M150 55a13 13 0 0 1 0 26z" fill="#d9b98a"/></g>`;
+ return `<svg class="vault ${mini?'mini':''}" viewBox="0 0 300 300" role="img" aria-label="Cofre com ${n} de 16 travas abertas"><circle cx="150" cy="150" r="148" fill="#320817"/><circle cx="150" cy="150" r="143" fill="#c4913a"/><path d="M150 7a143 143 0 0 1 0 286z" fill="#a87829"/>${s}<circle cx="150" cy="150" r="106" fill="#e9bd62"/><path d="M225 75a106 106 0 0 1-150 150z" fill="#d3a347"/><circle cx="150" cy="150" r="94" fill="none" stroke="#a87829" stroke-width="3"/><g class="wheel" style="transform:rotate(${n*22.5}deg)">${sp}</g><circle cx="150" cy="150" r="${mini?84:44}" fill="#4a0f22"/><text x="150" y="${mini?170:161}" text-anchor="middle" font-family="Bowlby One,Rubik,sans-serif" font-size="${mini?(txt.length>3?48:58):30}" fill="#fff3dc">${esc(txt)}</text></svg>`}
+const curto=n=>n>=1e6?'1 mi':n>=1e3?n/1e3+' mil':String(n);
+const PELE=['#c98d62','#8a5636','#efc29b'],CAB=['#2d0a16','#1c1210','#a3532a'];
+const aluno=i=>`<svg viewBox="0 0 60 66" aria-hidden="true"><path d="M6 66c0-16 10-22 24-22s24 6 24 22z" fill="#6b1a34"/><circle cx="30" cy="31" r="15" fill="${PELE[i]}"/><path d="M14 32c-2-20 34-20 32 0-3-8-8-10-16-10s-13 2-16 10z" fill="${CAB[i]}"/><path d="M30 6 4 16l26 10 26-10z" fill="#e9bd62"/><path d="M52 17v13" stroke="#fff3dc" stroke-width="2"/><circle cx="24" cy="32" r="1.8"/><circle cx="36" cy="32" r="1.8"/><path d="M25 38q5 4 10 0" stroke="#2d0a16" fill="none" stroke-width="2"/></svg>`;
+const selo=on=>`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="${on?'#e9bd62':'#320817'}"/><path d="M12 19v-4a8 8 0 0 1 16 0${on?'':'v4'}" fill="none" stroke="${on?'#2d0a16':'#f0c9c4'}" stroke-width="3"/><rect x="10" y="19" width="20" height="13" rx="3" fill="${on?'#2d0a16':'#f0c9c4'}"/></svg>`;
+
+// ---------- progresso ----------
+const ACH=[['p1','Primeira volta','Termine uma partida',()=>S.games>=1],['m5','Cinco travas','Chegue à 6ª pergunta',()=>S.best>=5e3],['m50','Meio caminho','Garanta 50 mil',()=>S.best>=5e4],['m500','Quase lá','Garanta 500 mil',()=>S.best>=5e5],['mi','Cofre aberto','Ganhe o milhão',()=>S.wins>=1],['s7','Uma semana','Sequência de 7 dias',()=>S.top>=7],['s30','Um mês','Sequência de 30 dias',()=>S.top>=30],['f10','Erro vira acerto','Fixe 10 perguntas que você errou',()=>S.fixed>=10],['c200','Duzentos acertos','Some 200 acertos',()=>Object.values(S.stat).reduce((a,b)=>a+b[0],0)>=200]];
+let novas=[];
+const checa=()=>ACH.forEach(a=>{if(!S.ach[a[0]]&&a[3]()){S.ach[a[0]]=day();novas.push(a[1])}});
+function touch(){const t=day();if(S.last===t)return;const g=S.last?num(t)-num(S.last):0;
+ if(g===1)S.streak++;else if(g===2&&(!S.folga||num(t)-num(S.folga)>=7)){S.streak++;S.folga=t}else S.streak=1;
+ S.last=t;S.top=Math.max(S.top,S.streak)}
+const vivo=()=>S.last&&num(day())-num(S.last)<=2?S.streak:0;
+const jogadas=()=>S.today.d===day()?S.today.n:0;
+const devidas=()=>S.rev.filter(r=>r.due<=day());
+const nivel=()=>{let k=0;NIV.forEach((n,i)=>{if(S.xp>=n[0])k=i});return k};
+function marca(q,ok){S.stat[q.t][1]++;if(ok){S.stat[q.t][0]++;S.xp+=q.l*10}S.seen[q.i]=Date.now();
+ const r=S.rev.find(r=>r.q.i===q.i);if(!ok){if(r){r.b=0;r.due=plus(1)}else S.rev.push({q,b:0,due:plus(1)})}}
+
+// ---------- escolha das perguntas ----------
+function pick(l,used){const no=new Set([...used,...S.disc]),f=a=>a.filter(q=>q.l===l&&!no.has(q.i));
+ const w=f(S.web).filter(q=>!S.seen[q.i]),b=f(BANK),bn=b.filter(q=>!S.seen[q.i]);
+ const by=a=>{const t=mix([...new Set(a.map(q=>q.t))])[0];a=a.filter(q=>q.t===t);return a[rnd(a.length)]};
+ if(w.length&&(Math.random()<.5||!bn.length))return by(w);
+ if(bn.length)return by(bn);
+ const old=[...b,...f(S.web)].sort((x,y)=>(S.seen[x.i]||0)-(S.seen[y.i]||0));
+ return old[rnd(Math.min(4,old.length))]||BANK.filter(q=>q.l===l)[0]}
+const abre=q=>({q,ord:mix([0,1,2,3]),hid:[],sel:null,fase:'q',help:null});
+function novo(){if(S.game)return go('jogo');if(S.limit&&jogadas()>=S.limit)return go('home');
+ S.today={d:day(),n:jogadas()+1};const q=pick(1,[]);S.game={n:0,used:[q.i],c:1,p:1,u:1,s:3,cur:abre(q)};save();go('jogo')}
+
+// ---------- telas ----------
+let tela='home',rev=null,fim=null,msg='',apaga=false;
+function go(t){tela=t;msg='';apaga=false;if(t==='rev')rev=null;draw();scrollTo(0,0)}
+function draw(){app.innerHTML=({home,jogo,rev:revisao,prog,conf,fim:final})[tela]();
+ nav.innerHTML=[['home','Jogar'],['rev','Revisar'],['prog','Progresso'],['conf','Ajustes']].map(([k,n])=>`<button data-go="${k}" ${tela===k||(k==='home'&&(tela==='jogo'||tela==='fim'))?'aria-current="page"':''}>${n}${k==='rev'&&devidas().length?' ('+devidas().length+')':''}</button>`).join('')}
+function home(){const j=jogadas(),lim=S.limit&&j>=S.limit&&!S.game,d=devidas().length,k=nivel();
+ return `<div class="mid"><h1>Cofre do Saber</h1><p class="soft">16 travas até o milhão</p></div>${vault(S.game?S.game.n:16,S.game?String(S.game.n):'16')}
+ ${lim?`<div class="say mid"><h2>Por hoje, é isso</h2><p>Você já jogou ${j} ${j===1?'partida':'partidas'}. O cofre reabre amanhã.</p></div>${d?`<button class="gold wide" data-go="rev">Revisar ${d} ${d===1?'erro':'erros'}</button>`:''}`
+ :`<button class="gold wide" data-a="novo" style="min-height:60px;font-size:20px">${S.game?'Continuar partida':'Abrir o cofre'}</button>`}
+ <div class="figs"><div><div class="big">${vivo()}</div><span class="sm soft">${vivo()===1?'dia seguido':'dias seguidos'}</span></div><div><div class="big">${curto(S.best)}</div><span class="sm soft">recorde</span></div><div><div class="big">${S.limit?Math.max(0,S.limit-j):'∞'}</div><span class="sm soft">partidas hoje</span></div></div>
+ <p class="mid sm soft">Nível: ${NIV[k][1]}. Os valores são fictícios.</p>${canSave?'':'<p class="mid sm">Este navegador não está salvando seu progresso.</p>'}`}
+function quest(c,extra=''){const L='ABCD',q=c.q,r=c.fase==='r';
+ return `<section class="q"><p class="tag">${TEMA[q.t]}${q.src?' · da web':''}</p><p class="big">${esc(q.q)}</p></section>
+ <div class="ops ${c.fase==='w'?'wait':''}">${c.ord.map((o,i)=>`<button class="op ${c.hid.includes(o)?'gone':''} ${c.sel===o&&!r?'sel':''} ${r&&o===0?'ok':''} ${r&&o===c.sel&&o?'no':''}" data-op="${o}" ${c.fase!=='q'?'disabled':''}><b>${L[i]}</b><span>${esc(q.o[o])}</span></button>`).join('')}</div>${extra}`}
+const explica=c=>`<p id="exp">${esc(c.q.e||(c.q.w?'Buscando a explicação…':''))}</p>${c.q.w?`<a class="sm" target="_blank" rel="noopener" href="https://pt.wikipedia.org/wiki/${encodeURIComponent(c.q.w)}">Ler na Wikipédia</a>`:''}`;
+function jogo(){const g=S.game;if(!g)return home();const c=g.cur,n=g.n,tem=n?PR[n-1]:0,L='ABCD',pos=o=>L[c.ord.indexOf(o)];let x='';
+ if(c.fase==='q'){
+  if(c.help==='c')x+=`<div class="say"><p>Escolha uma carta. Ela elimina de 0 a 3 erradas.</p><div class="cards">${[0,1,2,3].map(i=>`<button data-card="${i}" aria-label="Carta ${i+1}">?</button>`).join('')}</div></div>`;
+  else if(c.help==='stop')x+=`<div class="say"><p>Parar agora e levar ${fmt(tem)}?</p><div class="row"><button data-a="pare" class="gold">Parar</button><button data-a="limpa">Continuar</button></div></div>`;
+  else if(c.sel!=null)x+=`<div class="say"><p class="mid">Resposta ${pos(c.sel)}. Posso trancar?</p><div class="row"><button class="gold" data-a="ok">Pode trancar</button><button data-a="limpa">Vou pensar</button></div></div>`;
+  if(c.msg)x+=`<div class="say"><p>${esc(c.msg)}</p></div>`;
+  if(c.poll)x+=`<div class="say"><p>A plateia levantou as placas:</p>${c.ord.filter(o=>!c.hid.includes(o)).map(o=>`<div class="row"><b>${pos(o)}</b><div class="bar" style="flex:1"><i style="width:${c.poll[o]}%"></i></div><span>${c.poll[o]}%</span></div>`).join('')}</div>`;
+  if(c.uni)x+=`<div class="say"><div class="stu">${c.uni.map((o,i)=>`<div>${aluno(i)}<p class="sm">${['Bia','Caio','Lívia'][i]}: <b>${c.hid.includes(o)?'?':pos(o)}</b></p></div>`).join('')}</div></div>`;
+  x+=`<div class="helps"><button data-h="c" ${g.c?'':'disabled'}>Cartas</button><button data-h="p" ${g.p?'':'disabled'}>Placas</button><button data-h="u" ${g.u?'':'disabled'}>Alunos</button><button data-h="s" ${g.s?'':'disabled'}>Pular (${g.s})</button></div><button data-h="stop" class="wide" ${n?'':'disabled'}>Parar com ${fmt(tem)}</button>`}
+ if(c.fase==='w')x+='<p class="mid soft">Girando a trava…</p>';
+ if(c.fase==='r'){const ok=c.sel===0;x+=`<div class="say"><h2>${ok?'Certa resposta!':'Não foi dessa vez'}</h2>${explica(c)}<button class="gold wide" data-a="segue">${ok&&n<15?'Próxima trava':'Ver resultado'}</button><button class="wide sm" data-a="desc" ${S.disc.includes(c.q.i)?'disabled':''}>${S.disc.includes(c.q.i)?'Pergunta descartada':'Pergunta ruim? Descartar'}</button></div>`}
+ return `<div class="row">${vault(n+(c.fase==='r'&&c.sel===0?1:0),curto(PR[n]).replace(' mil','k'),1)}<div style="flex:1"><p class="soft sm">Pergunta ${n+1} de 16, valendo</p><p class="big" style="font-size:27px">${fmt(PR[n])}</p><p class="sm soft">Errar: ${fmt(n===15?0:tem/2)} · Parar: ${fmt(tem)}</p></div></div>${quest(c,x)}`}
+function final(){const f=fim;return `<div class="mid"><h1>${f.t}</h1></div>${vault(f.n,f.n===16?'!':String(f.n))}<div class="mid"><p class="big" style="font-size:38px;color:var(--gold)">${fmt(f.v)}</p><p class="soft">${f.n} ${f.n===1?'trava aberta':'travas abertas'}, +${f.xp} pontos de experiência</p></div>${f.a.length?`<div class="say"><p>Conquista nova: <b>${f.a.join(', ')}</b></p></div>`:''}${f.err?'<p class="mid sm">A pergunta que você errou volta amanhã, em Revisar.</p>':''}<button class="gold wide" data-go="home">Voltar ao início</button>`}
+function revisao(){const d=devidas();if(!rev&&d.length){rev={r:d[0],...abre(d[0].q)}}
+ if(!rev){const p=S.rev.map(r=>r.due).sort()[0];return `<h1>Revisar</h1><div class="say"><h2>Nada para hoje</h2><p>${p?`Próxima revisão: ${p.split('-').reverse().join('/')}. Você tem ${S.rev.length} ${S.rev.length===1?'pergunta':'perguntas'} em treino.`:'As perguntas que você errar aparecem aqui no dia seguinte.'}</p></div><p class="soft">Cada acerto afasta a pergunta: 3, 7 e 16 dias. No quarto acerto, ela sai da lista. Revisar não gasta partidas.</p>`}
+ let x='';if(rev.fase==='r')x=`<div class="say"><h2>${rev.sel===0?'Agora foi!':'Ainda não'}</h2>${explica(rev)}<button class="gold wide" data-a="rseg">Continuar</button></div>`;
+ return `<div class="row"><h1>Revisar</h1><span class="soft">${d.length||1} hoje</span></div>${quest(rev,x)}`}
+function prog(){const k=nivel(),a=NIV[k],b=NIV[k+1],pc=b?Math.round((S.xp-a[0])/(b[0]-a[0])*100):100;
+ return `<h1>Progresso</h1><div class="say"><div class="row"><h2>${a[1]}</h2><span>${fmt(S.xp)} pontos</span></div><div class="bar" style="background:var(--mid)"><i style="width:${pc}%"></i></div><p class="sm soft">${b?`Faltam ${fmt(b[0]-S.xp)} para ${b[1]}`:'Nível máximo'}</p></div>
+ <div class="figs"><div><div class="big">${S.games}</div><span class="sm soft">partidas</span></div><div><div class="big">${curto(S.best)}</div><span class="sm soft">recorde</span></div><div><div class="big">${S.top}</div><span class="sm soft">maior sequência</span></div></div>
+ <h2>Acertos por tema</h2><ul>${Object.keys(TEMA).map(t=>{const[c,n]=S.stat[t],p=n?Math.round(c/n*100):0;return `<li><div class="row"><span>${TEMA[t]}</span><span>${n?p+'% de '+n:'sem dados'}</span></div><div class="bar"><i style="width:${p}%"></i></div></li>`}).join('')}</ul>
+ <h2>Conquistas</h2><ul class="ach">${ACH.map(x=>`<li class="${S.ach[x[0]]?'':'off'}">${selo(S.ach[x[0]])}<div><b>${x[1]}</b><br><span class="sm">${x[2]}</span></div></li>`).join('')}</ul>`}
+const noClaude=/claude|anthropic/.test(location.hostname);
+function conf(){const nw=S.web.filter(q=>!S.seen[q.i]).length;return `<h1>Ajustes</h1>
+ <label for="lim">Partidas por dia<select id="lim">${[[1,'1'],[2,'2'],[3,'3'],[5,'5'],[0,'Sem limite']].map(([v,n])=>`<option value="${v}" ${S.limit===v?'selected':''}>${n}</option>`).join('')}</select></label>
+ <label for="som">Sons<input type="checkbox" id="som" ${S.sound?'checked':''}></label><hr>
+ <h2>Perguntas da web</h2><p>${noClaude?'Nesta versão, o jogo usa as '+BANK.length+' perguntas guardadas nele. A busca na web funciona na versão publicada fora do Claude.':`${nw} novas guardadas, além das ${BANK.length} do jogo. A busca é automática, uma vez por dia, quando há internet.`}</p>${noClaude?'':`<button class="gold" data-a="web">Buscar agora</button>`}<p class="sm soft" id="wm">${esc(S.webMsg)}</p><hr>
+ <h2>Cópia do progresso</h2><p class="sm">Seu progresso fica só neste navegador. Copie o código para guardar ou levar a outra versão do jogo.</p>
+ <div class="row"><button data-a="copia">Copiar código</button><button data-a="cola">Restaurar</button></div><textarea id="cod" aria-label="Código do progresso" placeholder="Cole aqui o código para restaurar"></textarea><p class="sm" id="cm" role="status">${esc(msg)}</p><hr>
+ <button data-a="zera">${apaga?'Toque de novo para apagar tudo':'Apagar meu progresso'}</button>
+ <p class="sm soft">Conteúdo da web: Wikidata (domínio público) e Wikipédia (CC BY-SA).</p>`}
+
+// ---------- ações ----------
+function acaba(v,t,n,err){const g=S.game;S.games++;if(n===16)S.wins++;S.best=Math.max(S.best,v);touch();novas=[];checa();fim={v,t,n,err,xp:g.xp||0,a:novas};S.game=null;save();if(v)tom([523,659,784,1047]);go('fim')}
+const usa=k=>{const g=S.game,c=g.cur;c.sel=null;
+ if(k==='stop'){c.help='stop'}
+ else if(!g[k])return;
+ else if(k==='c'){c.help='c'}
+ else if(k==='s'){g.s--;S.seen[c.q.i]=Date.now();const q=pick(lvOf(g.n),g.used);g.used.push(q.i);g.cur=abre(q)}
+ else{g[k]=0;c.help=null;const v=[0,1,2,3].filter(o=>!c.hid.includes(o)),w=v.filter(o=>o),p=k==='p'?[0,.85,.7,.55,.45][c.q.l]:[0,.85,.72,.6,.5][c.q.l];
+  const voto=()=>!w.length||Math.random()<p?0:w[rnd(w.length)];
+  if(k==='u')c.uni=[voto(),voto(),voto()];
+  else{const base=Array(4).fill(0);const lead=voto();v.forEach(o=>base[o]=8+rnd(18));base[lead]+=45;const t=base.reduce((a,b)=>a+b);let r=base.map(b=>Math.round(b/t*100));r[lead]+=100-r.reduce((a,b)=>a+b);c.poll=r}}
+ save();draw()};
+function resumo(c){if(!c.q.w||c.q.e)return;const q=c.q;const p=x=>{q.e=x;save();const el=$('#exp');if(el)el.textContent=x};
+ fetch('https://pt.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(q.w.replace(/ /g,'_'))).then(r=>r.ok?r.json():0).then(j=>{if(j&&j.extract&&j.type==='standard')p(corta(j.extract));else p('A resposta certa é '+q.o[0]+'.')}).catch(()=>{const el=$('#exp');if(el)el.textContent='A resposta certa é '+q.o[0]+'.'})}
+const corta=s=>{s=s.replace(/\s+/g,' ');if(s.length<=260)return s;const k=s.slice(0,260),i=k.lastIndexOf('. ');return i>80?k.slice(0,i+1):k.slice(0,k.lastIndexOf(' '))+'…'};
+function revela(){const g=S.game;if(!g||g.cur.fase!=='w')return;const c=g.cur;c.fase='r';const ok=c.sel===0;marca(c.q,ok);if(ok)g.xp=(g.xp||0)+c.q.l*10;save();tom(ok?[660,880]:[220,165],.18);if(tela==='jogo')draw();resumo(c)}
+const A={novo,
+ limpa(){const c=S.game.cur;c.sel=null;c.help=null;draw()},
+ pare(){const g=S.game;acaba(PR[g.n-1],'Você parou bem',g.n)},
+ ok(){const c=S.game.cur;if(c.sel==null||c.fase!=='q')return;c.fase='w';save();draw();tom([330,349,330,349],.3);setTimeout(revela,1500)},
+ segue(){const g=S.game,c=g.cur,n=g.n;if(c.sel!==0)return acaba(n===15?0:n?PR[n-1]/2:0,'O cofre travou',n,1);if(n===15)return acaba(1e6,'Cofre aberto!',16);
+  g.n++;const q=pick(lvOf(g.n),g.used);g.used.push(q.i);g.cur=abre(q);save();draw();scrollTo(0,0)},
+ desc(){const i=S.game.cur.q.i;S.disc.push(i);S.rev=S.rev.filter(r=>r.q.i!==i);save();draw()},
+ rseg(){rev=null;draw();scrollTo(0,0)},
+ web(){buscar(true)},
+ copia(){const{web,...r}=S,t=btoa(unescape(encodeURIComponent(JSON.stringify(r))));$('#cod').value=t;const d=x=>{msg=x;$('#cm').textContent=x};const m=()=>{$('#cod').select();d('Selecione o código acima e copie.')};try{navigator.clipboard.writeText(t).then(()=>d('Código copiado.'),m)}catch(e){m()}},
+ cola(){try{const j=JSON.parse(decodeURIComponent(escape(atob($('#cod').value.trim()))));if(j.v!==1||!j.stat||!Array.isArray(j.rev))throw 0;S={...ZERO(),...j,web:S.web};save();msg='Progresso restaurado.';draw()}catch(e){$('#cm').textContent='Código inválido. Confira se copiou inteiro.'}},
+ zera(){if(!apaga){apaga=true;return draw()}const w=S.web;S=ZERO();S.web=w;save();go('home')}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+ if(d.go)return go(d.go);if(d.a)return A[d.a]();
+ if(d.h)return usa(d.h);
+ if(d.card){const g=S.game,c=g.cur,k=rnd(4),w=mix([1,2,3].filter(o=>!c.hid.includes(o)));if(!g.c)return;g.c=0;c.help=null;c.hid=[...c.hid,...w.slice(0,k)];c.msg=k?`Carta ${k}: ${k===1?'uma errada saiu':k+' erradas saíram'}.`:'Carta 0: nada foi eliminado.';save();return draw()}
+ if(d.op!=null){const o=+d.op;if(tela==='rev'){rev.sel=o;rev.fase='r';const r=rev.r,ok=o===0;marca(rev.q,ok);if(ok){r.b++;if(r.b>=4){S.rev=S.rev.filter(x=>x!==r);S.fixed++}else r.due=plus([1,3,7,16][r.b])}touch();checa();save();tom(ok?[660,880]:[220,165],.18);draw();return resumo(rev)}
+  const c=S.game.cur;c.sel=o;c.help=null;save();draw()}});
+document.addEventListener('change',e=>{if(e.target.id==='lim'){S.limit=+e.target.value;save()}if(e.target.id==='som'){S.sound=e.target.checked;save()}});
+
+// ---------- perguntas novas da web ----------
+const LB='SERVICE wikibase:label{bd:serviceParam wikibase:language "pt-br,pt".}';
+const sp=async q=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),45e3);try{const r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q),{signal:c.signal});if(!r.ok)throw Error(r.status);return(await r.json()).results.bindings.map(b=>Object.fromEntries(Object.entries(b).map(([k,v])=>[k,v.value])))}finally{clearTimeout(t)}};
+const bom=(...a)=>a.every(s=>s&&!/^Q\d+$/.test(s)&&s.length<70);
+const uma=(id,l,t,q,certo,pool,w)=>{const er=mix([...new Set(pool)].filter(x=>x!==certo)).slice(0,3);return er.length<3?null:{i:'w'+hash(id),l,t,q,o:[certo,...er],w,src:1}};
+// só usa itens com uma única resposta na fonte
+const unico=(rs,k,v)=>{const m={};rs.forEach(r=>(m[r[k]]=m[r[k]]||new Set).add(r[v]));return rs.filter((r,i)=>m[r[k]].size===1&&rs.findIndex(x=>x[k]===r[k])===i)};
+const MES=()=>new Date().toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+const FONTES=[
+ async()=>{const r=unico((await sp(`SELECT ?c ?cLabel ?kLabel ?pLabel ?n WHERE{?c wdt:P31 wd:Q3624078;wdt:P36 ?k;wdt:P35 ?p;wikibase:sitelinks ?n.FILTER NOT EXISTS{?c wdt:P576 []}${LB}}`)).filter(x=>bom(x.cLabel,x.kLabel,x.pLabel)),'c','kLabel');
+  const lv=x=>x.n>330?1:x.n>290?2:3,m=MES();
+  return[...r.map(x=>uma('k'+x.c,lv(x),'g',`Qual é a capital deste país: ${x.cLabel}?`,x.kLabel,r.map(y=>y.kLabel),x.kLabel)),...r.map(x=>uma('p'+x.c+m,Math.min(4,lv(x)+1),'a',`Em ${m}, quem ocupa o cargo de chefe de Estado deste país: ${x.cLabel}?`,x.pLabel,r.map(y=>y.pLabel),x.pLabel))]},
+ async()=>{const r=unico((await sp(`SELECT ?i ?iLabel ?aLabel ?n WHERE{?i wdt:P31 wd:Q3305213;wdt:P170 ?a;wikibase:sitelinks ?n.FILTER(?n>22)${LB}}LIMIT 400`)).filter(x=>bom(x.iLabel,x.aLabel)),'i','aLabel');return r.map(x=>uma(x.i,x.n>55?2:x.n>32?3:4,'g',`Quem pintou "${x.iLabel}"?`,x.aLabel,r.map(y=>y.aLabel),x.iLabel))},
+ async()=>{const r=unico((await sp(`SELECT ?i ?iLabel ?aLabel ?n WHERE{?i wdt:P31 wd:Q7725634;wdt:P50 ?a;wikibase:sitelinks ?n.FILTER(?n>45)${LB}}LIMIT 400`)).filter(x=>bom(x.iLabel,x.aLabel)),'i','aLabel');return r.map(x=>uma(x.i,x.n>95?2:x.n>60?3:4,'g',`Quem escreveu "${x.iLabel}"?`,x.aLabel,r.map(y=>y.aLabel),x.iLabel))},
+ async()=>{const Z={Q35637:'da Paz',Q37922:'de Literatura',Q38104:'de Física',Q44585:'de Química',Q80061:'de Medicina'},Y=new Date().getFullYear();
+  const r=(await sp(`SELECT ?z ?p ?pLabel ?y WHERE{VALUES ?z{${Object.keys(Z).map(k=>'wd:'+k).join(' ')}}?p p:P166 ?s.?s ps:P166 ?z;pq:P585 ?d.BIND(YEAR(?d) AS ?y)FILTER(?y>=${Y-12})${LB}}`)).filter(x=>bom(x.pLabel));
+  return r.filter(x=>x.y>=Y-4).map(x=>uma(x.z+x.p+x.y,x.y>=Y-1?3:4,'a',`Quem recebeu o Prêmio Nobel ${Z[x.z.split('/').pop()]} em ${x.y}?`,x.pLabel,r.filter(y=>y.z===x.z&&y.y!==x.y).map(y=>y.pLabel),x.pLabel))},
+ async()=>{const out=[],Y=new Date().getFullYear();for(const k of[0,1+rnd(180),181+rnd(180)]){const d=new Date();d.setDate(d.getDate()+k);const z=n=>String(n).padStart(2,'0');
+  const r=await fetch(`https://pt.wikipedia.org/api/rest_v1/feed/onthisday/events/${z(d.getMonth()+1)}/${z(d.getDate())}`);if(!r.ok)throw Error(r.status);
+  for(const e of(await r.json()).events||[]){const t=(e.text||'').replace(/\s+/g,' ').trim(),y=e.year;if(!y||y<1400||y>Y-3||t.length<25||t.length>190||/\b1\d{3}\b|\b20\d\d\b|futebol|clube|copa/i.test(t))continue;
+   const g=y<1800?40:y<1950?20:9,s=new Set;while(s.size<3){const v=y+(1+rnd(g))*(Math.random()<.5?-1:1);if(v<=Y)s.add(v)}
+   const p=(e.pages||[])[0];out.push({i:'w'+hash(t+y),l:y>=1900?3:4,t:'h',q:`Em que ano aconteceu? ${t}`,o:[y,...s].map(String),e:p&&p.extract?corta(`${y}. ${p.extract}`):`Aconteceu em ${y}.`,src:1})}}return out}];
+let busy=false;
+async function buscar(manual){if(busy||noClaude)return;if(!navigator.onLine){if(manual)aviso('Sem internet agora. O jogo segue com as perguntas guardadas.');return}
+ busy=true;if(manual)aviso('Buscando…');let ok=0,n=0;const tem=new Set([...S.web.map(q=>q.i),...Object.keys(S.seen),...S.disc]);
+ for(const f of FONTES){try{const a=mix((await f()).filter(q=>q&&!tem.has(q.i))).slice(0,40);ok++;n+=a.length;a.forEach(q=>tem.add(q.i));S.web.push(...a)}catch(e){}}
+ busy=false;S.web=[...S.web.filter(q=>!S.seen[q.i]).slice(-400)];if(ok)S.webAt=Date.now();
+ aviso(ok?`${n} perguntas novas. ${ok} de ${FONTES.length} fontes responderam em ${new Date().toLocaleDateString('pt-BR')}.`:'As fontes não responderam. Tente mais tarde.');save();if(tela==='conf')draw()}
+function aviso(t){S.webMsg=t;const e=$('#wm');if(e)e.textContent=t}
+const auto=()=>{if(Date.now()-S.webAt>20*36e5)buscar(false)};
+addEventListener('online',auto);
+
+if(S.game&&S.game.cur.fase==='w')setTimeout(revela,300);
+if(S.game)tela='jogo';draw();setTimeout(auto,1500);
+if('serviceWorker'in navigator&&location.protocol==='https:'&&!noClaude&&document.querySelector('link[rel=manifest]'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
